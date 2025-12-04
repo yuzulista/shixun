@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI报告生成 - 智能瞭望数据分析处理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #121212;
+            min-height: 100vh;
+            color: #E0E0E0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 导航栏样式 */
+        .navbar {
+            background: rgba(30, 30, 30, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 25px 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            display: block;
+        }
+
+        .navbar h1 {
+            font-size: 30px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #3B82F6 0%, #1E40AF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #9CA3AF;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 8px 16px;
+            border-radius: 6px;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #3B82F6;
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        /* 主内容区域 */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* 左侧：数据选择面板 */
+        .data-selection,
+        .report-generation {
+            background: rgba(30, 30, 30, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #E0E0E0;
+        }
+
+        /* 搜索和筛选区域 */
+        .search-filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-filters input[type="text"],
+        .search-filters input[type="date"] {
+            padding: 10px 15px;
+            border: 1px solid #4B5563;
+            border-radius: 6px;
+            font-size: 14px;
+            flex: 1;
+            min-width: 150px;
+            background: #1A1A1A;
+            color: #E0E0E0;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3B82F6 0%, #1E40AF 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-secondary {
+            background: #333;
+            color: #E0E0E0;
+        }
+
+        .btn-secondary:hover {
+            background: #4B5563;
+        }
+
+        /* 数据列表 */
+        .data-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            border: 1px solid #4B5563;
+            border-radius: 6px;
+        }
+
+        .data-item {
+            padding: 15px;
+            border-bottom: 1px solid #4B5563;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .data-item:last-child {
+            border-bottom: none;
+        }
+
+        .data-item:hover {
+            background-color: #2D3748;
+        }
+
+        .data-item.selected {
+            background-color: rgba(59, 130, 246, 0.1);
+            border-left: 4px solid #3B82F6;
+        }
+
+        .data-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .data-item-title {
+            font-weight: 600;
+            color: #E0E0E0;
+        }
+
+        .data-item-keyword {
+            font-size: 12px;
+            background: #1E3A8A;
+            color: #93C5FD;
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        .data-item-abstract {
+            font-size: 13px;
+            color: #9CA3AF;
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+
+        .data-item-time {
+            font-size: 11px;
+            color: #6B7280;
+        }
+
+        /* 右侧：报告生成面板 */
+        .report-config {
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #E0E0E0;
+        }
+
+        .form-group input[type="text"],
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #4B5563;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            background: #1A1A1A;
+            color: #E0E0E0;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* 报告预览 */
+        .report-preview {
+            background: #1A1A1A;
+            border: 1px solid #4B5563;
+            border-radius: 6px;
+            padding: 20px;
+            min-height: 200px;
+            margin-bottom: 20px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #E0E0E0;
+        }
+
+        /* 报告列表 */
+        .report-list {
+            margin-top: 20px;
+        }
+
+        .report-item {
+            padding: 15px;
+            background: #1A1A1A;
+            border: 1px solid #4B5563;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .report-info h4 {
+            margin-bottom: 5px;
+            color: #E0E0E0;
+        }
+
+        .report-info p {
+            font-size: 12px;
+            color: #9CA3AF;
+        }
+
+        /* 统计信息 */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #3B82F6 0%, #1E40AF 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .search-filters {
+                flex-direction: column;
+            }
+
+            .navbar {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 导航栏 -->
+        <nav class="navbar">
+            <h1>智能瞭望数据分析处理系统</h1>
+            <div class="nav-links">
+                <a href="/">首页</a>
+                <a href="/data_warehouse">数据仓库</a>
+                <a href="/ai_report" class="active">AI报告生成</a>
+                <a href="/logout" style="color: #f44336;">退出登录</a>
+            </div>
+        </nav>
+
+        <!-- 主内容 -->
+        <div class="main-content">
+            <!-- 左侧：数据选择面板 -->
+            <div class="data-selection">
+                <!-- 搜索和筛选 -->
+                <div class="search-filters" style="display: flex; justify-content: center; flex-wrap: wrap;">
+                    <input type="text" id="searchKeyword" placeholder="关键词搜索">
+                    <input type="date" id="startDate" placeholder="开始日期">
+                    <input type="date" id="endDate" placeholder="结束日期">
+                    <button class="btn btn-primary" onclick="searchData()">搜索</button>
+                    <button class="btn btn-secondary" onclick="clearFilters()">清除</button>
+                </div>
+
+                <!-- 统计信息 -->
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalCount">0</div>
+                        <div class="stat-label">总数据量</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="selectedCount">0</div>
+                        <div class="stat-label">已选择</div>
+                    </div>
+                </div>
+
+                <!-- 数据列表 -->
+                <div class="data-list" id="dataList">
+                    <!-- 数据项将通过JavaScript动态生成 -->
+                </div>
+
+                <!-- 全选/取消全选 -->
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <button class="btn btn-secondary" onclick="selectAll()">全选</button>
+                    <button class="btn btn-secondary" onclick="deselectAll()">取消全选</button>
+                </div>
+            </div>
+
+            <!-- 右侧：报告生成面板 -->
+            <div class="report-generation">
+                <!-- 报告配置 -->
+                <div class="report-config">
+                    <div class="form-group">
+                        <label for="reportTitle">报告标题</label>
+                        <input type="text" id="reportTitle" placeholder="请输入报告标题">
+                    </div>
+                    <div class="form-group">
+                        <label for="reportDescription">报告描述</label>
+                        <textarea id="reportDescription" placeholder="请输入报告描述"></textarea>
+                    </div>
+                </div>
+
+                <!-- 生成按钮 -->
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <button class="btn btn-primary" onclick="generateReport()">生成AI报告</button>
+                    <button class="btn btn-primary" onclick="exportPDF()">导出PDF</button>
+                </div>
+
+                <!-- 报告预览 -->
+                <div class="report-preview" id="reportPreview">
+                    报告预览将显示在这里...
+                </div>
+
+                <!-- 历史报告列表 -->
+                <div class="report-list">
+                    <h3 style="margin-bottom: 15px; font-size: 16px;">历史报告</h3>
+                    <div id="historyReports">
+                        <!-- 历史报告将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let selectedData = new Set();
+        let currentData = [];
+
+        // 页面加载时获取数据
+        window.onload = function() {
+            searchData();
+            loadHistoryReports();
+        };
+
+        // 搜索数据
+        function searchData() {
+            const keyword = document.getElementById('searchKeyword').value;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+
+            fetch(`/api/data_warehouse?keyword=${encodeURIComponent(keyword)}&start_date=${startDate}&end_date=${endDate}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        currentData = data.results;
+                        renderDataList(data.results);
+                        updateStats(data.stats.total_count);
+                    }
+                })
+                .catch(error => console.error('搜索数据失败:', error));
+        }
+
+        // 渲染数据列表
+        function renderDataList(data) {
+            const dataList = document.getElementById('dataList');
+            dataList.innerHTML = '';
+
+            data.forEach(item => {
+                const dataItem = document.createElement('div');
+                dataItem.className = `data-item ${selectedData.has(item.id) ? 'selected' : ''}`;
+                dataItem.innerHTML = `
+                    <div class="data-item-header">
+                        <div class="data-item-title">${item.title}</div>
+                        <div class="data-item-keyword">${item.keyword}</div>
+                    </div>
+                    <div class="data-item-abstract">${item.abstract.substring(0, 100)}...</div>
+                    <div class="data-item-time">${item.search_time}</div>
+                `;
+                dataItem.onclick = () => toggleSelect(item.id);
+                dataList.appendChild(dataItem);
+            });
+        }
+
+        // 切换选择状态
+        function toggleSelect(id) {
+            if (selectedData.has(id)) {
+                selectedData.delete(id);
+            } else {
+                selectedData.add(id);
+            }
+            renderDataList(currentData);
+            updateSelectedCount();
+        }
+
+        // 全选
+        function selectAll() {
+            currentData.forEach(item => selectedData.add(item.id));
+            renderDataList(currentData);
+            updateSelectedCount();
+        }
+
+        // 取消全选
+        function deselectAll() {
+            selectedData.clear();
+            renderDataList(currentData);
+            updateSelectedCount();
+        }
+
+        // 更新统计信息
+        function updateStats(totalCount) {
+            document.getElementById('totalCount').textContent = totalCount;
+        }
+
+        // 更新已选择数量
+        function updateSelectedCount() {
+            document.getElementById('selectedCount').textContent = selectedData.size;
+        }
+
+        // 清除筛选条件
+        function clearFilters() {
+            document.getElementById('searchKeyword').value = '';
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            searchData();
+        }
+
+        // 生成AI报告
+        function generateReport() {
+            if (selectedData.size === 0) {
+                alert('请至少选择一条数据');
+                return;
+            }
+
+            const title = document.getElementById('reportTitle').value;
+            const description = document.getElementById('reportDescription').value;
+
+            fetch('/api/generate_report', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    data_ids: Array.from(selectedData),
+                    title: title,
+                    description: description
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('reportPreview').textContent = data.report_content;
+                    loadHistoryReports();
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(error => console.error('生成报告失败:', error));
+        }
+
+        // 导出PDF
+        function exportPDF() {
+            const reportContent = document.getElementById('reportPreview').textContent;
+            if (reportContent === '报告预览将显示在这里...') {
+                alert('请先生成报告');
+                return;
+            }
+
+            const title = document.getElementById('reportTitle').value || 'AI报告';
+
+            fetch('/api/export_pdf', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    title: title,
+                    content: reportContent
+                })
+            })
+            .then(response => response.blob())
+            .then(blob => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${title}_${new Date().toISOString().slice(0, 10)}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            })
+            .catch(error => console.error('导出PDF失败:', error));
+        }
+
+        // 加载历史报告
+        function loadHistoryReports() {
+            fetch('/api/history_reports')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        renderHistoryReports(data.reports);
+                    }
+                })
+                .catch(error => console.error('加载历史报告失败:', error));
+        }
+
+        // 渲染历史报告
+        function renderHistoryReports(reports) {
+            const historyReports = document.getElementById('historyReports');
+            historyReports.innerHTML = '';
+
+            reports.forEach(report => {
+                const reportItem = document.createElement('div');
+                reportItem.className = 'report-item';
+                reportItem.innerHTML = `
+                    <div class="report-info">
+                        <h4>${report.title}</h4>
+                        <p>${report.created_at}</p>
+                    </div>
+                    <div style="display: flex; gap: 5px;">
+                        <button class="btn btn-secondary" style="padding: 5px 10px; font-size: 12px;" onclick="viewReport(${report.id})">查看</button>
+                        <button class="btn btn-secondary" style="padding: 5px 10px; font-size: 12px;" onclick="downloadPDF(${report.id})">下载</button>
+                    </div>
+                `;
+                historyReports.appendChild(reportItem);
+            });
+        }
+
+        // 查看报告
+        function viewReport(id) {
+            fetch(`/api/view_report/${id}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('reportTitle').value = data.report.title;
+                        document.getElementById('reportDescription').value = data.report.description;
+                        document.getElementById('reportPreview').textContent = data.report.content;
+                    }
+                })
+                .catch(error => console.error('查看报告失败:', error));
+        }
+
+        // 下载PDF
+        function downloadPDF(id) {
+            fetch(`/api/download_pdf/${id}`)
+                .then(response => response.blob())
+                .then(blob => {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `report_${id}.pdf`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                })
+                .catch(error => console.error('下载PDF失败:', error));
+        }
+    </script>
+</body>
+</html>
